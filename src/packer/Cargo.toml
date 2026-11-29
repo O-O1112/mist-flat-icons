@@ -1,0 +1,10 @@
+[package]
+name = "mist-flat-packer"
+version = "1.0.0"
+edition = "2024"
+
+[dependencies]
+corona-core = "0.2.5"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+png = "0.18"

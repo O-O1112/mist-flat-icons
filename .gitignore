@@ -1,0 +1,10 @@
+target/
+dist/
+build/
+.venv/
+__pycache__/
+*.pyc
+docs/store/raw/
+tmp/
+.temp_*
+*.log
