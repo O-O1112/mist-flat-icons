@@ -84,6 +84,31 @@ def estimate_bg(arr, xx, yy, cx, cy):
     return bg, rr
 
 
+def draw_activities_icon(size, bg_rgb):
+    """Exact 3 concentric Xiaomi Vitality arches with crisp rounded caps, optically centered."""
+    disc = make_flat_disc(size, bg_rgb)
+    ov = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    d = ImageDraw.Draw(ov)
+    cx = size // 2
+    # Shift pivot slightly below geometric center (+0.08*S) so the 3 upper arches sit optically balanced!
+    cy = int(size * 0.625)
+    arches = [
+        (int(size * 0.315), (255, 78, 102, 255)),  # Outer Coral-Red
+        (int(size * 0.215), (245, 158, 11, 255)),  # Middle Amber-Gold
+        (int(size * 0.115), (14, 165, 233, 255)),  # Inner Sky-Cyan
+    ]
+    stroke = int(size * 0.068)
+    cap_r = stroke // 2
+    for r, col in arches:
+        d.arc((cx - r, cy - r, cx + r, cy + r), start=180, end=360, fill=col, width=stroke)
+        # Smooth rounded endcaps at left (cx - r + cap_r, cy) & right (cx + r - cap_r, cy)
+        lx = cx - r + cap_r
+        rx = cx + r - cap_r
+        d.ellipse((lx - cap_r, cy - cap_r, lx + cap_r, cy + cap_r), fill=col)
+        d.ellipse((rx - cap_r, cy - cap_r, rx + cap_r, cy + cap_r), fill=col)
+    return Image.alpha_composite(disc, ov)
+
+
 def draw_tomato_icon(size, bg_rgb, fg_rgb):
     disc = make_flat_disc(size, bg_rgb)
     ov = Image.new("RGBA", (size, size), (0, 0, 0, 0))
@@ -244,6 +269,8 @@ def build_icon_112(spec):
     S = 448
     if mode == "tomato":
         hi = draw_tomato_icon(S, bg_rgb, fg_rgb)
+    elif mode == "activities":
+        hi = draw_activities_icon(S, bg_rgb)
     else:
         fg = extract_fg(spec)
         fg_big = fg.resize((int(S * 0.95), int(S * 0.95)), Image.Resampling.LANCZOS)
